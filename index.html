@@ -637,6 +637,13 @@
 .discovery-set-body button{border:0;background:#1d3c2b;color:white;border-radius:12px;padding:13px;min-height:47px;font-size:12px;font-weight:800}
 .discovery-empty{grid-column:1/-1;background:#fff;border:1px dashed #bac1b7;padding:24px;text-align:center;border-radius:14px;color:#657364}
 @media(max-width:900px){.discovery-fixed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.discovery-fixed-grid{grid-template-columns:1fr}}
+
+/* Referencias olfativas: sin asociación oficial con otras marcas */
+.olf-inspiration{display:flex;align-items:flex-start;gap:9px;border:1px solid #ded4bd;background:#f6f2e8;border-radius:12px;padding:11px 13px;color:#324e3b;margin:10px 0;font-size:12px;line-height:1.5}
+.olf-inspiration-icon{color:#a5814a;font-size:18px;line-height:1}
+.olf-inspiration strong{font-weight:800;color:#244330}
+.olf-inspiration-note{display:block;font-size:10px;color:#727669;margin-top:3px}
+.product-body .olf-inspiration{margin:9px 0 12px;padding:9px 11px;font-size:11px}
 </style>
 </head>
 <body>
@@ -1229,6 +1236,12 @@
     }
     function formatVariantPrice(product,key){return getVariants(product).find(v=>v.key===key)?.price||'Consultar precio'};
 
+    function inspirationMarkup(product){
+      const reference=product?.inspiration;
+      if(!reference||!['inspired','alternative'].includes(reference.type)||typeof reference.name!=='string'||!reference.name.trim())return '';
+      const label=reference.type==='inspired'?'Inspirado en':'Alternativa olfativa de';
+      return '<div class="olf-inspiration"><span class="olf-inspiration-icon" aria-hidden="true">✧</span><div><strong>'+label+':</strong> '+escapeHtml(reference.name)+'<small class="olf-inspiration-note">Referencia de perfil aromático; no implica equivalencia exacta ni relación oficial entre marcas.</small></div></div>';
+    }
     // Panel de fichas individuales; no modifica el catálogo ni inventa notas.
     let detailIndex=null;
     let detailVariant=null;
@@ -1268,6 +1281,7 @@
         +'<h2 id="detail-title">'+escapeHtml(product.name)+'</h2>'
         +'<div class="detail-attributes">'+[product.concentration,product.gender,product.status].filter(Boolean).map(t=>'<span>'+escapeHtml(t)+'</span>').join('')+'</div>'
         +promotion
+        +inspirationMarkup(product)
         +'<div class="detail-subheading">Notas y descripción</div>'
         +'<p class="detail-description">'+escapeHtml(product.desc||'Consulta las notas olfativas y disponibilidad por WhatsApp.')+'</p>'
         +(familyHtml?'<div class="detail-subheading">Familias olfativas</div><div class="detail-families">'+familyHtml+'</div>':'')
@@ -1423,7 +1437,7 @@ $('presale-grid').addEventListener('click',event=>{
         .map((product, index) => ({...product, index}))
         .filter(product => {
           const matchesFilter = currentFilter === 'Todos' || product.category === currentFilter;
-          const haystack = [product.name, product.brand, product.category, product.desc, product.status].join(' ').toLocaleLowerCase('es');
+          const haystack = [product.name, product.brand, product.category, product.desc, product.status, product.inspiration?.name||''].join(' ').toLocaleLowerCase('es');
           const matchesSearch = haystack.includes(term);
           const matchesGender = currentGender === 'Todas' || product.gender === currentGender;
           return matchesFilter && matchesSearch && matchesGender && matchesNote(product) && (!onlyFeatured || product.featured===true);
@@ -1460,6 +1474,7 @@ $('presale-grid').addEventListener('click',event=>{
           <div class="product-body">
             <div class="meta">${escapeHtml(product.brand||'Olfactum')} · ${escapeHtml(product.category||'Fragancia')}</div>
             <h3>${escapeHtml(product.name)}</h3>
+            ${inspirationMarkup(product)}
             ${product.promotion?.enabled===true && product.promotion.label ? `<div class="product-promotion">🏷️ ${escapeHtml(product.promotion.label)}${product.promotion.details?`<span>${escapeHtml(product.promotion.details)}</span>`:""}</div>` : ""}
             <p class="description-preview">${escapeHtml(product.desc || 'Consulta sus notas y disponibilidad por WhatsApp.')}</p>
             ${(product.desc||'').length>100?`<details class="notes-details"><summary>Ver notas completas</summary><p>${escapeHtml(product.desc)}</p></details>`:''}
